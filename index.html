@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyBudget</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+  <!-- Auth Page -->
+  <section id="authPage" class="h-screen flex items-center justify-center bg-gradient-to-r from-blue-600 to-blue-400">
+    <div class="bg-white shadow-lg rounded-2xl w-full max-w-md p-8">
+      <h2 id="authTitle" class="text-3xl font-bold text-center text-blue-600 mb-6">Login</h2>
+      
+      <form id="authForm" class="space-y-4">
+        <input id="authEmail" type="email" placeholder="Email" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-400" required>
+        <input id="authPassword" type="password" placeholder="Password" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-400" required>
+        
+        <!-- Register only -->
+        <input id="registerName" type="text" placeholder="Full Name" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-400 hidden">
+        
+        <button type="submit" id="authBtn" class="w-full bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700 transition">
+          Login
+        </button>
+      </form>
+
+      <p class="text-center text-gray-600 mt-4">
+        <span id="switchText">Don't have an account?</span>
+        <button id="switchBtn" class="text-blue-600 font-semibold hover:underline">Register</button>
+      </p>
+      <p id="authMsg" class="text-center text-red-500 mt-2"></p>
+    </div>
+  </section>
+
+  <!-- Dashboard -->
+  <section id="dashboardPage" class="hidden">
+    <!-- Navbar -->
+    <nav class="w-full bg-white shadow-md p-4 flex justify-between items-center sticky top-0">
+      <h1 class="text-2xl font-bold text-blue-600">MyBudget</h1>
+      <ul class="flex space-x-6 font-medium">
+        <li><a href="#dashboard" class="hover:text-blue-600">Dashboard</a></li>
+        <li><a href="#transactions" class="hover:text-blue-600">Transactions</a></li>
+        <li><a href="#about" class="hover:text-blue-600">About</a></li>
+        <li><button id="logoutBtn" class="text-red-500 font-semibold hover:underline">Logout</button></li>
+      </ul>
+    </nav>
+
+    <!-- Hero -->
+    <header class="bg-gradient-to-r from-blue-600 to-blue-400 text-white py-16 text-center">
+      <h2 class="text-4xl font-bold mb-4">Welcome, <span id="userName"></span></h2>
+      <p class="max-w-xl mx-auto mb-6">Track your income and expenses with ease. Stay on top of your budget and build better financial habits.</p>
+    </header>
+
+    <!-- Dashboard Cards -->
+    <section id="dashboard" class="max-w-6xl mx-auto py-12 px-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="md:col-span-3 bg-white p-6 rounded-2xl shadow-lg flex justify-between items-center">
+        <div>
+          <h3 class="text-gray-500">Current Balance</h3>
+          <p id="balance" class="text-4xl font-bold">₹0</p>
+        </div>
+        <div class="bg-blue-100 text-blue-600 p-4 rounded-full text-3xl">💰</div>
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl shadow-lg">
+        <h3 class="text-gray-500">Total Income</h3>
+        <p id="income" class="text-2xl font-semibold text-green-600 mt-2">₹0</p>
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl shadow-lg">
+        <h3 class="text-gray-500">Total Expenses</h3>
+        <p id="expenses" class="text-2xl font-semibold text-red-600 mt-2">₹0</p>
+      </div>
+
+      <!-- Add Transaction -->
+      <div class="bg-white p-6 rounded-2xl shadow-lg">
+        <h3 class="text-lg font-semibold mb-4">Add Transaction</h3>
+        <input id="desc" type="text" placeholder="Description" class="w-full p-2 border rounded mb-3">
+        <input id="amount" type="number" placeholder="Amount" class="w-full p-2 border rounded mb-3">
+        <select id="type" class="w-full p-2 border rounded mb-3">
+          <option value="income">Income</option>
+          <option value="expense">Expense</option>
+        </select>
+        <button id="addBtn" class="w-full bg-blue-600 text-white p-2 rounded hover:bg-blue-700">Add</button>
+        <button id="clearBtn" class="w-full bg-red-500 text-white p-2 rounded mt-3 hover:bg-red-600">Clear All</button>
+      </div>
+
+      <!-- Transactions -->
+      <div id="transactions" class="md:col-span-2 bg-white p-6 rounded-2xl shadow-lg">
+        <h3 class="text-lg font-semibold mb-4">Recent Transactions</h3>
+        <ul id="transactionList" class="space-y-3"></ul>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white text-center py-6">
+      <p>&copy; 2025 MyBudget. All rights reserved.</p>
+    </footer>
+  </section>
+
+  <script>
+    // Auth Elements
+    const switchBtn = document.getElementById("switchBtn");
+    const switchText = document.getElementById("switchText");
+    const authTitle = document.getElementById("authTitle");
+    const authBtn = document.getElementById("authBtn");
+    const registerName = document.getElementById("registerName");
+    const authForm = document.getElementById("authForm");
+    const authMsg = document.getElementById("authMsg");
+    const authPage = document.getElementById("authPage");
+    const dashboardPage = document.getElementById("dashboardPage");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const userName = document.getElementById("userName");
+
+    // Budget Elements
+    const balanceEl = document.getElementById("balance");
+    const incomeEl = document.getElementById("income");
+    const expensesEl = document.getElementById("expenses");
+    const descInput = document.getElementById("desc");
+    const amountInput = document.getElementById("amount");
+    const typeInput = document.getElementById("type");
+    const addBtn = document.getElementById("addBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const transactionList = document.getElementById("transactionList");
+
+    let isLogin = true;
+    let currentUser = null;
+
+    // Switch login/register
+    switchBtn.addEventListener("click", () => {
+      isLogin = !isLogin;
+      if (isLogin) {
+        authTitle.textContent = "Login";
+        authBtn.textContent = "Login";
+        switchText.textContent = "Don't have an account?";
+        switchBtn.textContent = "Register";
+        registerName.classList.add("hidden");
+      } else {
+        authTitle.textContent = "Register";
+        authBtn.textContent = "Register";
+        switchText.textContent = "Already have an account?";
+        switchBtn.textContent = "Login";
+        registerName.classList.remove("hidden");
+      }
+      authMsg.textContent = "";
+    });
+
+    // Handle login/register
+    authForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value.trim();
+      const name = registerName.value.trim();
+
+      let users = JSON.parse(localStorage.getItem("users")) || [];
+
+      if (isLogin) {
+        const user = users.find(u => u.email === email && u.password === password);
+        if (user) {
+          currentUser = user.email;
+          localStorage.setItem("loggedInUser", currentUser);
+          authPage.classList.add("hidden");
+          dashboardPage.classList.remove("hidden");
+          userName.textContent = user.name || "User";
+          loadTransactions();
+        } else {
+          authMsg.textContent = "Invalid email or password";
+        }
+      } else {
+        if (users.find(u => u.email === email)) {
+          authMsg.textContent = "Email already registered";
+        } else {
+          const newUser = { email, password, name };
+          users.push(newUser);
+          localStorage.setItem("users", JSON.stringify(users));
+          authMsg.textContent = "Registered! Please login now.";
+          switchBtn.click(); // switch to login
+        }
+      }
+    });
+
+    // Logout
+    logoutBtn.addEventListener("click", () => {
+      localStorage.removeItem("loggedInUser");
+      dashboardPage.classList.add("hidden");
+      authPage.classList.remove("hidden");
+    });
+
+    // Budget Functions
+    function loadTransactions() {
+      let data = JSON.parse(localStorage.getItem(currentUser)) || [];
+      renderTransactions(data);
+    }
+
+    function renderTransactions(data) {
+      transactionList.innerHTML = "";
+      let income = 0, expenses = 0;
+      data.forEach((t) => {
+        const li = document.createElement("li");
+        li.className = "flex justify-between items-center p-3 bg-gray-50 rounded-lg";
+        li.innerHTML = `<span>${t.desc}</span><span class="${t.type === "income" ? "text-green-600" : "text-red-600"} font-semibold">${t.type === "income" ? "+" : "-"}₹${t.amount}</span>`;
+        transactionList.appendChild(li);
+        if (t.type === "income") income += t.amount;
+        else expenses += t.amount;
+      });
+      balanceEl.textContent = `₹${income - expenses}`;
+      incomeEl.textContent = `₹${income}`;
+      expensesEl.textContent = `₹${expenses}`;
+    }
+
+    addBtn.addEventListener("click", () => {
+      const desc = descInput.value.trim();
+      const amount = +amountInput.value;
+      const type = typeInput.value;
+      if (!desc || !amount) return;
+
+      let data = JSON.parse(localStorage.getItem(currentUser)) || [];
+      data.push({ desc, amount, type });
+      localStorage.setItem(currentUser, JSON.stringify(data));
+
+      descInput.value = "";
+      amountInput.value = "";
+      loadTransactions();
+    });
+
+    clearBtn.addEventListener("click", () => {
+      localStorage.removeItem(currentUser);
+      loadTransactions();
+    });
+
+    // Auto login if already logged in
+    window.onload = () => {
+      let logged = localStorage.getItem("loggedInUser");
+      if (logged) {
+        currentUser = logged;
+        let users = JSON.parse(localStorage.getItem("users")) || [];
+        let user = users.find(u => u.email === currentUser);
+        if (user) {
+          authPage.classList.add("hidden");
+          dashboardPage.classList.remove("hidden");
+          userName.textContent = user.name || "User";
+          loadTransactions();
+        }
+      }
+    };
+  </script>
+
+</body>
+</html>
